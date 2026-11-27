@@ -22,7 +22,7 @@ runs:
       shell: bash
       run: |
         echo "=== Downloading browser source v${{ inputs.remote_version }} ==="
-        DOWNLOAD_URL="https://github.com/bitwarden/clients/releases/download/${{ inputs.remote_tag }}/browser-source-${{ inputs.remote_version }}.zip"
+        DOWNLOAD_URL="https://github.com/bitwarden/clients/releases/download/${{ inputs.remote_tag }}/oss-browser-source-${{ inputs.remote_version }}.zip"
         echo "Download URL: $DOWNLOAD_URL"
 
         # Download with retry mechanism
