@@ -214,23 +214,24 @@ jobs:
       _BUILD_NUMBER: ${{ needs.version-check.outputs.build_number }}
       _NODE_VERSION: ${{ needs.version-check.outputs.node_version }}
     strategy:
+      fail-fast: false
       matrix:
         include:
           - name: "chrome"
             npm_command: "dist:chrome"
-            archive_name: "dist-chrome.zip"
+            archive_name: "oss-dist-chrome.zip"
             artifact_name: "dist-chrome-MV3"
           - name: "edge"
             npm_command: "dist:edge"
-            archive_name: "dist-edge.zip"
+            archive_name: "oss-dist-edge.zip"
             artifact_name: "dist-edge-MV3"
           - name: "firefox"
             npm_command: "dist:firefox"
-            archive_name: "dist-firefox.zip"
+            archive_name: "oss-dist-firefox.zip"
             artifact_name: "dist-firefox"
           - name: "opera-mv3"
             npm_command: "dist:opera:mv3"
-            archive_name: "dist-opera.zip"
+            archive_name: "oss-dist-opera.zip"
             artifact_name: "dist-opera-MV3"
     steps:
       - name: Download browser source artifact
