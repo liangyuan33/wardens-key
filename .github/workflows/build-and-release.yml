@@ -81,8 +81,11 @@ jobs:
 
           should_continue=false
 
-          # Check if force build is enabled
-          if [[ "${{ inputs.force_build }}" == "true" ]]; then
+          # Pull requests must build even when the version tag already exists.
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            echo "✅ Pull request build enabled, continuing..."
+            should_continue=true
+          elif [[ "${{ inputs.force_build }}" == "true" ]]; then
             echo "✅ Force build enabled, continuing..."
             should_continue=true
           else
