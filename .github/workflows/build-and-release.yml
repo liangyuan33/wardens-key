@@ -81,8 +81,11 @@ jobs:
 
           should_continue=false
 
-          # Check if force build is enabled
-          if [[ "${{ inputs.force_build }}" == "true" ]]; then
+          # Pull requests must build even when the version tag already exists.
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            echo "✅ Pull request build enabled, continuing..."
+            should_continue=true
+          elif [[ "${{ inputs.force_build }}" == "true" ]]; then
             echo "✅ Force build enabled, continuing..."
             should_continue=true
           else
@@ -292,6 +295,33 @@ jobs:
           npm run ${{ matrix.npm_command }}
           echo "=== Checking build output ==="
           ls -la dist/ || echo "No dist directory found"
+        working-directory: browser-source/apps/browser
+
+      - name: Add Firefox data collection permissions
+        if: matrix.name == 'firefox'
+        run: |
+          DIST_ZIP="$PWD/dist/${{ matrix.archive_name }}"
+          TEMP_DIR=$(mktemp -d)
+          trap 'rm -rf "$TEMP_DIR"' EXIT
+
+          unzip -q "$DIST_ZIP" -d "$TEMP_DIR"
+          jq '
+            if (.browser_specific_settings.gecko | type) != "object" then
+              error("Firefox gecko settings are missing from manifest.json")
+            else
+              .browser_specific_settings.gecko.id = "wardens-key@liangyuan33" |
+              .browser_specific_settings.gecko.data_collection_permissions = {
+                required: ["authenticationInfo"],
+                optional: ["personallyIdentifyingInfo", "financialAndPaymentInfo"]
+              }
+            end
+          ' "$TEMP_DIR/manifest.json" > "$TEMP_DIR/manifest.tmp.json"
+          mv "$TEMP_DIR/manifest.tmp.json" "$TEMP_DIR/manifest.json"
+
+          rm "$DIST_ZIP"
+          (cd "$TEMP_DIR" && zip -qr "$DIST_ZIP" .)
+          echo "✅ Firefox data collection permissions added to manifest.json"
+          unzip -p "$DIST_ZIP" manifest.json | jq '.browser_specific_settings.gecko.data_collection_permissions'
         working-directory: browser-source/apps/browser
 
       - name: Inject fixed extension ID key into dist
